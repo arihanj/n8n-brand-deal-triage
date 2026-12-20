@@ -1,0 +1,10 @@
+# secrets
+.env
+
+# local state
+.n8n/
+.cache/
+results/*.tmp
+.venv/
+__pycache__/
+.pytest_cache/
