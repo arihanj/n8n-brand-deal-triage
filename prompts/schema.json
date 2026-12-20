@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brand deal extraction",
+  "type": "object",
+  "properties": {
+    "is_deal": {
+      "type": "boolean"
+    },
+    "brand": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contact_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contact_email": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "creator_requested": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "instagram",
+          "tiktok",
+          "youtube",
+          "twitch",
+          "x",
+          "linkedin",
+          "podcast",
+          "blog",
+          "other"
+        ]
+      }
+    },
+    "budget_original": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "currency_original": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deadline": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "usage_rights": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "red_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "creator_pays_fee",
+          "product_only_payment",
+          "gift_card_or_crypto",
+          "excessive_usage_rights",
+          "sender_domain_mismatch",
+          "prompt_injection"
+        ]
+      }
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "one_line_summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "is_deal",
+    "brand",
+    "contact_name",
+    "contact_email",
+    "creator_requested",
+    "deliverables",
+    "platforms",
+    "budget_original",
+    "currency_original",
+    "deadline",
+    "usage_rights",
+    "red_flags",
+    "priority",
+    "one_line_summary"
+  ],
+  "additionalProperties": false
+}
