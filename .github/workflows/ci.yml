@@ -1,0 +1,23 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DEMO_MODE: "true"  # replay demo_cache/; no API key is set, so nothing calls the API
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v7  # runs the Code node parity test
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Check the exported workflow for secrets and personal data
+        if: hashFiles('workflow/brand_deal_triage.json') != ''
+        run: python scripts/check_export.py
