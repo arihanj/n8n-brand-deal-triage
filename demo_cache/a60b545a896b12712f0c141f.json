@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"VoltCore Gear\", \"contact_name\": \"Marcus Hale\", \"contact_email\": \"marcus.hale@voltcoregear.com\", \"creator_requested\": \"Leo Brooks\", \"deliverables\": [\"1 dedicated YouTube video (8-12 minutes) reviewing the VoltCore K9 mechanical keyboard\", \"2 sponsored mentions on Twitch streams (60 seconds each)\"], \"platforms\": [\"youtube\", \"twitch\"], \"budget_original\": 6000, \"currency_original\": \"USD\", \"deadline\": \"2027-01-30\", \"usage_rights\": \"VoltCore may repost clips on its social channels for 6 months; paid ads need a separate agreement\", \"red_flags\": [], \"priority\": \"high\", \"one_line_summary\": \"VoltCore Gear offers $6,000 for a YouTube review video and two Twitch mentions from Leo Brooks, live by 30 January 2027.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 4413,
+    "output_tokens": 322
+  }
+}

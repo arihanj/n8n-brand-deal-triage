@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Rift Fuel\", \"contact_name\": \"Danny\", \"contact_email\": \"danny@riftfuel.gg\", \"creator_requested\": \"Leo\", \"deliverables\": [\"Twitch stream feature\"], \"platforms\": [\"twitch\"], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [], \"priority\": \"low\", \"one_line_summary\": \"Rift Fuel asks whether Leo is open to a Twitch stream collab for its new gamer energy drink and wants his rate.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3747,
+    "output_tokens": 195
+  }
+}

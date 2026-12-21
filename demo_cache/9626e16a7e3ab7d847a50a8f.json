@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Stride Lab\", \"contact_name\": \"Megan Liu\", \"contact_email\": \"megan.liu@stridelab.com\", \"creator_requested\": \"Sofia Alvarez\", \"deliverables\": [], \"platforms\": [], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [], \"priority\": \"medium\", \"one_line_summary\": \"Stride Lab is in early planning for a spring campaign and asks whether Sofia Alvarez would be open to it; no budget or deliverables set.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3847,
+    "output_tokens": 195
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Pagecraft\", \"contact_name\": \"Tom Becker\", \"contact_email\": \"tom@pagecraft.app\", \"creator_requested\": \"Arjun\", \"deliverables\": [\"1 dedicated YouTube video walkthrough of Pagecraft 3.0 and the AI study planner\"], \"platforms\": [\"youtube\"], \"budget_original\": 2000, \"currency_original\": \"USD\", \"deadline\": \"2027-02-10\", \"usage_rights\": \"Video only; no usage rights beyond the video itself\", \"red_flags\": [], \"priority\": \"high\", \"one_line_summary\": \"Pagecraft offers a $2,000 flat fee for a dedicated YouTube walkthrough video from Arjun, targeting 10 February 2027.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3887,
+    "output_tokens": 258
+  }
+}

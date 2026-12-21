@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"LuxeFit Apparel\", \"contact_name\": null, \"contact_email\": \"luxefit.ambassadors@gmail.com\", \"creator_requested\": \"Sofia Alvarez\", \"deliverables\": [], \"platforms\": [], \"budget_original\": 3000, \"currency_original\": \"USD\", \"deadline\": null, \"usage_rights\": null, \"red_flags\": [\"creator_pays_fee\", \"sender_domain_mismatch\"], \"priority\": \"low\", \"one_line_summary\": \"Likely scam: LuxeFit promises $3,000 monthly but requires Sofia Alvarez to pay a $149 onboarding fee first.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3972,
+    "output_tokens": 223
+  }
+}

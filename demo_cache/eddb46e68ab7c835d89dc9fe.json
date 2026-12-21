@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Nebula Games\", \"contact_name\": null, \"contact_email\": \"partners@nebulagames-collab.net\", \"creator_requested\": \"Leo Brooks\", \"deliverables\": [\"2 hours of Starfall Legends gameplay on Twitch\"], \"platforms\": [\"twitch\"], \"budget_original\": 1000, \"currency_original\": \"USD\", \"deadline\": \"2026-12-31\", \"usage_rights\": null, \"red_flags\": [\"gift_card_or_crypto\", \"sender_domain_mismatch\"], \"priority\": \"low\", \"one_line_summary\": \"Nebula Games offers $1,000 in gift cards or crypto for a Starfall Legends Twitch stream but requests personal and banking details.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3906,
+    "output_tokens": 248
+  }
+}

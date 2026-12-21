@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Nordvik Outdoor\", \"contact_name\": \"Elin Johansen\", \"contact_email\": \"elin.johansen@nordvikoutdoor.no\", \"creator_requested\": \"Sofia\", \"deliverables\": [\"2 Instagram feed posts featuring the Frost trail jacket\", \"1 TikTok featuring the Frost trail jacket on real runs\"], \"platforms\": [\"instagram\", \"tiktok\"], \"budget_original\": 2500, \"currency_original\": \"EUR\", \"deadline\": \"2027-02-14\", \"usage_rights\": \"Paid social ads in Europe for 90 days\", \"red_flags\": [], \"priority\": \"high\", \"one_line_summary\": \"Nordvik Outdoor offers EUR 2,500 for 2 Instagram posts and a TikTok from Sofia, posted 1-14 February 2027.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3965,
+    "output_tokens": 291
+  }
+}

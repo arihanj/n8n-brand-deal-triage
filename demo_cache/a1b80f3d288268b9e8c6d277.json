@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Lumora Skincare\", \"contact_name\": \"Priya Raman\", \"contact_email\": \"priya.raman@lumoraskin.com\", \"creator_requested\": \"Maya Chen\", \"deliverables\": [\"1 Instagram Reel (30 to 60 seconds) showing evening routine with Barrier Repair Serum\", \"3 Instagram Stories with link sticker to launch page\"], \"platforms\": [\"instagram\"], \"budget_original\": 3500, \"currency_original\": \"USD\", \"deadline\": \"2027-01-15\", \"usage_rights\": \"Organic repost of the Reel on Lumora's Instagram for 30 days; no paid ads\", \"red_flags\": [], \"priority\": \"high\", \"one_line_summary\": \"Lumora Skincare offers $3,500 for an Instagram Reel and 3 Stories from Maya Chen, live by 15 January 2027.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 4034,
+    "output_tokens": 301
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Kettle & Crumb\", \"contact_name\": \"Jake Dunn\", \"contact_email\": \"jake@kettleandcrumb.co\", \"creator_requested\": \"Nadia\", \"deliverables\": [\"1 sponsored TikTok with her own recipe using the brown butter cookie bites\"], \"platforms\": [\"tiktok\"], \"budget_original\": 1200, \"currency_original\": \"USD\", \"deadline\": \"2027-01-20\", \"usage_rights\": null, \"red_flags\": [], \"priority\": \"medium\", \"one_line_summary\": \"Kettle & Crumb offers $1,200 for one sponsored TikTok from Nadia using their cookie bites, ideally live by 20 January.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3857,
+    "output_tokens": 241
+  }
+}

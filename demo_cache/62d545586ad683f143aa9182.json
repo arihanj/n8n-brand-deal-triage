@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Saffron Street Kitchens\", \"contact_name\": \"Imran Siddiqui\", \"contact_email\": \"imran@saffronstreetkitchens.co.uk\", \"creator_requested\": \"Nadia Okafor\", \"deliverables\": [\"Paid post, Instagram suggested\"], \"platforms\": [\"instagram\"], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [], \"priority\": \"low\", \"one_line_summary\": \"Saffron Street Kitchens asks for Nadia Okafor's rates for a paid Instagram post, with no budget stated yet.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3840,
+    "output_tokens": 222
+  }
+}

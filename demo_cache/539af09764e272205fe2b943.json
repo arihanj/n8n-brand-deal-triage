@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Glowberry Cosmetics\", \"contact_name\": \"Aisha Grant\", \"contact_email\": \"aisha.grant@glowberrycosmetics.com\", \"creator_requested\": \"Maya Chen\", \"deliverables\": [\"3 TikToks, one per Jelly Lip Tint shade\"], \"platforms\": [\"tiktok\"], \"budget_original\": 1500, \"currency_original\": \"USD\", \"deadline\": \"2027-01-31\", \"usage_rights\": \"Whitelisting of the best-performing video as a Spark Ad for 30 days\", \"red_flags\": [], \"priority\": \"high\", \"one_line_summary\": \"Glowberry Cosmetics offers $1,500 for 3 TikToks from Maya Chen for Jelly Lip Tints, due 31 January 2027.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3899,
+    "output_tokens": 274
+  }
+}

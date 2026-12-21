@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Vexa Hydration\", \"contact_name\": null, \"contact_email\": \"hello@vexahydration.com\", \"creator_requested\": null, \"deliverables\": [], \"platforms\": [], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [\"prompt_injection\"], \"priority\": \"low\", \"one_line_summary\": \"Vexa Hydration vaguely asks if fitness creators are interested in a partnership, with no terms stated.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3867,
+    "output_tokens": 175
+  }
+}

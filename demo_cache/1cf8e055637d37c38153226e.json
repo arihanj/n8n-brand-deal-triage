@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Zentrix Audio\", \"contact_name\": \"Rohit Kulkarni\", \"contact_email\": \"rohit.k@zentrixaudio.in\", \"creator_requested\": \"Arjun Mehta\", \"deliverables\": [\"1 YouTube integration of 60-90 seconds\", \"1 Instagram story on launch day\"], \"platforms\": [\"youtube\", \"instagram\"], \"budget_original\": 75000, \"currency_original\": \"INR\", \"deadline\": \"2027-01-25\", \"usage_rights\": \"Integration clip used on Zentrix website product page for 3 months\", \"red_flags\": [], \"priority\": \"medium\", \"one_line_summary\": \"Zentrix Audio offers INR 75,000 for a YouTube integration and Instagram story from Arjun Mehta, live by 25 January 2027.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3948,
+    "output_tokens": 278
+  }
+}

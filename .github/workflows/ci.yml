@@ -23,6 +23,5 @@ jobs:
       - run: python -m pytest -q
       - name: Check the exported workflow for secrets and personal data
         run: python scripts/check_export.py
-      - name: Offline eval against the answer key (once demo_cache/ is recorded)
-        if: hashFiles('demo_cache/*.json') != ''
+      - name: Offline eval against the answer key (replays demo_cache/)
         run: python scripts/eval_extraction.py

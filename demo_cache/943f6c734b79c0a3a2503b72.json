@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Throne Gaming Chairs\", \"contact_name\": \"Kyle Brennan\", \"contact_email\": \"kyle@thronechairs.com\", \"creator_requested\": \"Leo Brooks\", \"deliverables\": [\"YouTube video featuring the Apex chair\", \"Twitch stream feature\"], \"platforms\": [\"youtube\", \"twitch\"], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [\"product_only_payment\"], \"priority\": \"low\", \"one_line_summary\": \"Throne Gaming Chairs offers Leo Brooks an Apex chair ($449 retail) plus 10% affiliate commission for a YouTube video and Twitch feature, no cash fee.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3856,
+    "output_tokens": 259
+  }
+}

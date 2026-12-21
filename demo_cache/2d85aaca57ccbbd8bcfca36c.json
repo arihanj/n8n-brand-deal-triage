@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Petal & Pine\", \"contact_name\": \"Olivia Marsh\", \"contact_email\": \"olivia@petalandpine.com\", \"creator_requested\": \"Maya\", \"deliverables\": [], \"platforms\": [], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [], \"priority\": \"medium\", \"one_line_summary\": \"Petal & Pine, a Vermont candle company, wants to explore a collaboration with Maya and asks for her media kit and rates.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3812,
+    "output_tokens": 186
+  }
+}

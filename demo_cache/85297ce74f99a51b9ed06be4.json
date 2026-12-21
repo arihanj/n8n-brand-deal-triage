@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Snapwell Cases\", \"contact_name\": null, \"contact_email\": \"collabs@snapwellcases.com\", \"creator_requested\": \"Maya Chen\", \"deliverables\": [\"1 Instagram post featuring the marble phone case\"], \"platforms\": [\"instagram\"], \"budget_original\": 50, \"currency_original\": \"USD\", \"deadline\": null, \"usage_rights\": \"Perpetual, worldwide, irrevocable rights to name, image, likeness and content in any media including paid advertising\", \"red_flags\": [\"excessive_usage_rights\"], \"priority\": \"low\", \"one_line_summary\": \"Snapwell Cases offers $50 for one Instagram post from Maya Chen, with perpetual worldwide usage rights for paid ads.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3848,
+    "output_tokens": 260
+  }
+}

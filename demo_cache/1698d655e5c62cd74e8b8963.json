@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": false, \"brand\": null, \"contact_name\": null, \"contact_email\": null, \"creator_requested\": null, \"deliverables\": [], \"platforms\": [], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [], \"priority\": \"low\", \"one_line_summary\": null}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3978,
+    "output_tokens": 113
+  }
+}

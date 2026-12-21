@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Brightline Fitness\", \"contact_name\": \"Hannah Cole\", \"contact_email\": \"hannah@brightlinefit.com\", \"creator_requested\": \"Sofia Alvarez\", \"deliverables\": [\"1 Instagram Reel announcing the New Year challenge\"], \"platforms\": [\"instagram\"], \"budget_original\": 800, \"currency_original\": \"USD\", \"deadline\": \"2026-12-21\", \"usage_rights\": \"Reshared on Brightline's Instagram and TikTok for 60 days\", \"red_flags\": [], \"priority\": \"high\", \"one_line_summary\": \"Brightline Fitness offers $800 for Sofia Alvarez to post one Instagram Reel live by 21 December.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3940,
+    "output_tokens": 248
+  }
+}

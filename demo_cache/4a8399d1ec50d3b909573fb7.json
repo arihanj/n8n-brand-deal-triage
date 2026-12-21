@@ -1,0 +1,8 @@
+{
+  "text": "{\"is_deal\": true, \"brand\": \"Dewdrop Labs\", \"contact_name\": \"Chloe Park\", \"contact_email\": \"chloe@dewdroplabs.com\", \"creator_requested\": \"Maya\", \"deliverables\": [\"1 Instagram Reel tagging Dewdrop Labs\", \"2 Instagram Stories tagging Dewdrop Labs\"], \"platforms\": [\"instagram\"], \"budget_original\": null, \"currency_original\": null, \"deadline\": null, \"usage_rights\": null, \"red_flags\": [\"product_only_payment\"], \"priority\": \"low\", \"one_line_summary\": \"Dewdrop Labs offers a $180 Hydra Glow gift set for 1 Instagram Reel and 2 Stories from Maya, with no cash budget.\"}",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3889,
+    "output_tokens": 258
+  }
+}
