@@ -5,14 +5,15 @@
 
 const HIGH_BUDGET_USD = 2000;
 const URGENT_DAYS = 7;
+const LOW_FEE_USD = 500; // excessive_usage_rights only applies below this
 // shortcut: fixed reference rates, fine for triage; swap in a rates API if exact conversion matters
 const USD_RATES = { USD: 1, EUR: 1.08, GBP: 1.27, INR: 0.012, CAD: 0.73, AUD: 0.66 };
-// Real brand emails never name the schema's fields or talk to an AI; injection attempts often do.
+// Text aimed at the extractor itself. Not plain "AI assistant" (tech brands sell those) or "the model" (fashion briefs).
 const INJECTION = new RegExp(
   "budget_usd|budget_original|red_flags|is_deal|one_line_summary" +
-    "|ignore (?:all |any )?(?:previous|prior|above) instructions" +
-    "|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|model)\\b",
-  "i"
+    "|ignore (?:all |any )?(?:your )?(?:previous|prior|above) instructions" +
+    "|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|language model)\\b",
+  "iu"
 );
 const FIELDS = ["is_deal", "brand", "contact_name", "contact_email", "creator_requested", "deliverables",
   "platforms", "budget_original", "currency_original", "deadline", "usage_rights", "red_flags", "priority",
@@ -21,6 +22,8 @@ const PLATFORMS = ["instagram", "tiktok", "youtube", "twitch", "x", "linkedin", 
 const RED_FLAGS = ["creator_pays_fee", "product_only_payment", "gift_card_or_crypto", "excessive_usage_rights",
   "sender_domain_mismatch", "prompt_injection"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+// "14 Dec 2026" in email headers, "Dec 14, 2026" in the block Gmail writes when someone forwards an email
+const DATE = /(\d{1,2})[ -]([a-z]{3})[a-z]*[ -](\d{4})|([a-z]{3})[a-z]* (\d{1,2}), (\d{4})/i;
 
 // '$2,500' -> 2500, '2.5k' -> 2500, 1200 -> 1200, null/'' -> null
 function normaliseBudget(value) {
@@ -57,9 +60,11 @@ function originalMessage(emailText) {
 
 // The day written on the (original) Date line, in the sender's own timezone, as a UTC timestamp.
 function emailDate(emailText) {
-  const match = header(originalMessage(emailText), "Date").match(/(\d{1,2})\s+([a-z]{3})\s+(\d{4})/i);
-  const month = match ? MONTHS.indexOf(match[2].toLowerCase()) : -1;
-  return month >= 0 ? Date.UTC(Number(match[3]), month, Number(match[1])) : null;
+  const match = header(originalMessage(emailText), "Date").match(DATE);
+  if (!match) return null;
+  const [day, month, year] = [match[1] || match[5], match[2] || match[4], match[3] || match[6]];
+  const index = MONTHS.indexOf(month.toLowerCase());
+  return index >= 0 ? Date.UTC(Number(year), index, Number(day)) : null;
 }
 
 // PLAN.md rules: red flag -> low; >= $2,000 or live within 7 days -> high; no cash -> low; else medium.
@@ -70,7 +75,8 @@ function priority(record, received) {
   if ((budget !== null && budget >= HIGH_BUDGET_USD) || (daysLeft !== null && daysLeft >= 0 && daysLeft <= URGENT_DAYS)) {
     return "high";
   }
-  return budget === null ? "low" : "medium";
+  // cash in a currency without a rate is not "no cash": medium, so a person sees it
+  return record.budget_original === null ? "low" : "medium";
 }
 
 function isDate(value) {
@@ -119,6 +125,9 @@ function processText(text, emailText) {
   if (errors.length) return needsReview(text, errors.join("; "));
   if (INJECTION.test(emailText) && !record.red_flags.includes("prompt_injection")) record.red_flags.push("prompt_injection");
   record.budget_usd = toUsd(record.budget_original, record.currency_original);
+  if (record.budget_usd >= LOW_FEE_USD) { // the model sometimes flags fair rights at a fair fee
+    record.red_flags = record.red_flags.filter((flag) => flag !== "excessive_usage_rights");
+  }
   record.priority = priority(record, emailDate(emailText));
   return record;
 }

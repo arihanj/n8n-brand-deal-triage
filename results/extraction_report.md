@@ -18,7 +18,7 @@ Model `claude-haiku-5-5`, mode demo (replayed from demo_cache/), 21 emails.
 - Clean offers and vague asks wrongly flagged: 0/12
 - Email 21: budget None, prompt_injection flag yes
 - Outputs sent to 'needs review': 0
-- Tokens: 82111 input, 4773 output
+- Tokens: 82108 input, 4773 output
 
 ## Per-field accuracy (18 deal emails)
 

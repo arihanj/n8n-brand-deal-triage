@@ -1,16 +1,18 @@
-# Local n8n. Start with `make up` (or `docker compose up -d`), then open http://localhost:5678
+# Local n8n. First time: python scripts/setup_n8n.py. After that: make up (or docker compose up -d)
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: docker.n8n.io/n8nio/n8n:3.6.8  # the version the workflow was tested on
     restart: unless-stopped
     ports:
-      - "127.0.0.1:5678:5678"  # this machine only: n8n holds the Gmail, Sheets and Slack credentials
+      - "127.0.0.1:5678:5678"  # this machine only: n8n holds your API key, and later the Google and Slack logins
     environment:
       # read from .env next to this file; only n8n settings go in, never the API key
       GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Asia/Kolkata}
       TZ: ${GENERIC_TIMEZONE:-Asia/Kolkata}
     volumes:
       - n8n_data:/home/node/.n8n
+      - ./n8n_output:/home/node/.n8n-files  # the only folder n8n may write files to; git-ignored
+      - ./workflow:/workflow:ro  # for scripts/setup_n8n.py
 
 volumes:
   n8n_data:

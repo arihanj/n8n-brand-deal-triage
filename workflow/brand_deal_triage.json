@@ -1,38 +1,89 @@
 {
+  "id": "brandDealTriage1",
   "name": "Brand deal triage",
   "nodes": [
     {
+      "id": "2a53265b-09fc-5113-9c52-f38efd7499b6",
+      "name": "Note: local run",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        120
+      ],
       "parameters": {
-        "pollTimes": {
-          "item": [
-            {
-              "mode": "everyMinute"
-            }
-          ]
-        },
-        "authentication": "oAuth2",
-        "event": "messageReceived",
-        "simple": false,
-        "filters": {
-          "readStatus": "unread"
-        },
-        "options": {}
+        "content": "## Runs today, on this computer only\nSample email in → keywords → Claude → checks → one line per deal in `n8n_output/deals.jsonl`",
+        "height": 460,
+        "width": 2220,
+        "color": 4
+      }
+    },
+    {
+      "id": "d3d430f0-40fa-55bb-b8b7-5692c19c7acb",
+      "name": "Note: to connect, Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -240
+      ],
+      "parameters": {
+        "content": "## Google Sheets: built, not connected yet\nEnable the node and wire **Validate → Add to Deal Pipeline**. Keep it above the main row: n8n runs the upper branch first,\nso a deal is in the sheet even if Slack fails. Steps: `workflow/BUILD_GUIDE.md`",
+        "height": 340,
+        "width": 2220,
+        "color": 7
+      }
+    },
+    {
+      "id": "76841fdc-8776-5e47-aa90-90fdea2b41f0",
+      "name": "Note: to connect, Slack and Gmail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        600
+      ],
+      "parameters": {
+        "content": "## Slack and Gmail: built, not connected yet\nSlack: enable the 2 nodes and wire **High priority? true → #deals-urgent** and **High priority? false → #deals-inbox**. Gmail (trigger and labels) comes after. Steps: `workflow/BUILD_GUIDE.md`",
+        "height": 860,
+        "width": 2220,
+        "color": 7
+      }
+    },
+    {
+      "id": "6cdc25e9-0dd7-5a9d-9a19-d7bd6bdb43f5",
+      "name": "Sample webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -220,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "brand-deal-samples",
+        "responseMode": "lastNode",
+        "options": {},
+        "responseData": "noData"
       },
-      "id": "5c87258e-a5fa-5c2a-a291-9593db698984",
-      "name": "Gmail Trigger",
-      "type": "n8n-nodes-base.gmailTrigger",
-      "typeVersion": 1.4,
+      "webhookId": "cf097b69-9421-56ec-9c93-5b6b15ae3749",
+      "notes": "Local test entry: scripts/run_n8n_samples.py posts the fake sample emails here in the Gmail Trigger's own shape. Delete this node once Gmail is connected: it has no login."
+    },
+    {
+      "id": "2711a9b7-f1c9-56dd-9d95-e9157252ba6e",
+      "name": "Unwrap sample",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         0,
         300
       ],
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "REPLACE_ME",
-          "name": "Gmail (test inbox)"
-        }
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.body }}",
+        "options": {}
       },
-      "notes": "Checks the TEST inbox every minute for unread email. Simplify is off so the plain-text body comes through."
+      "notes": "Takes the email out of the webhook request, so the next nodes see the same fields the Gmail Trigger gives."
     },
     {
       "parameters": {
@@ -131,7 +182,7 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Anthropic API key"
         }
       },
@@ -142,7 +193,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// n8n Code node \"Validate\" (mode: Run Once for All Items).\n// A port of scripts/validate.py plus the stop_reason check in scripts/extract.py: change both together.\n// The model reads the email; this code does the arithmetic and the priority, so an email cannot talk\n// its way to \"high\". Input items are HTTP Request replies; the email comes from the \"Build request\" node.\n\nconst HIGH_BUDGET_USD = 2000;\nconst URGENT_DAYS = 7;\n// shortcut: fixed reference rates, fine for triage; swap in a rates API if exact conversion matters\nconst USD_RATES = { USD: 1, EUR: 1.08, GBP: 1.27, INR: 0.012, CAD: 0.73, AUD: 0.66 };\n// Real brand emails never name the schema's fields or talk to an AI; injection attempts often do.\nconst INJECTION = new RegExp(\n  \"budget_usd|budget_original|red_flags|is_deal|one_line_summary\" +\n    \"|ignore (?:all |any )?(?:previous|prior|above) instructions\" +\n    \"|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|model)\\\\b\",\n  \"i\"\n);\nconst FIELDS = [\"is_deal\", \"brand\", \"contact_name\", \"contact_email\", \"creator_requested\", \"deliverables\",\n  \"platforms\", \"budget_original\", \"currency_original\", \"deadline\", \"usage_rights\", \"red_flags\", \"priority\",\n  \"one_line_summary\"];\nconst PLATFORMS = [\"instagram\", \"tiktok\", \"youtube\", \"twitch\", \"x\", \"linkedin\", \"podcast\", \"blog\", \"other\"];\nconst RED_FLAGS = [\"creator_pays_fee\", \"product_only_payment\", \"gift_card_or_crypto\", \"excessive_usage_rights\",\n  \"sender_domain_mismatch\", \"prompt_injection\"];\nconst MONTHS = [\"jan\", \"feb\", \"mar\", \"apr\", \"may\", \"jun\", \"jul\", \"aug\", \"sep\", \"oct\", \"nov\", \"dec\"];\n\n// '$2,500' -> 2500, '2.5k' -> 2500, 1200 -> 1200, null/'' -> null\nfunction normaliseBudget(value) {\n  if (value === null || value === undefined || typeof value === \"boolean\") return null;\n  if (typeof value === \"number\") return value;\n  const match = String(value).toLowerCase().replace(/,/g, \"\").match(/(\\d+(?:\\.\\d+)?)\\s*(k)?/);\n  return match ? Number(match[1]) * (match[2] ? 1000 : 1) : null;\n}\n\n// Unknown currency -> null, so it is never mistaken for a USD amount.\nfunction toUsd(amount, currency) {\n  const rate = USD_RATES[(currency || \"USD\").toUpperCase()];\n  return amount === null || rate === undefined ? null : Math.round(amount * rate * 100) / 100;\n}\n\nfunction header(text, name) {\n  // [ \\t]*, not \\s*: an empty header must not run on into the next line (or the body)\n  const match = text.match(new RegExp(`^${name}:[ \\\\t]*(.+)$`, \"m\"));\n  return match ? match[1].trim() : \"\";\n}\n\nfunction domain(value) {\n  const match = value.match(/@([\\w.-]+)/);\n  return match ? match[1].toLowerCase() : null;\n}\n\n// The forwarded original only if forwarded from inside the organisation (same From and To domain).\nfunction originalMessage(emailText) {\n  const marker = emailText.indexOf(\"Forwarded message\");\n  const head = emailText.split(\"\\n\\n\")[0];\n  const from = domain(header(head, \"From\"));\n  return marker >= 0 && from && from === domain(header(head, \"To\")) ? emailText.slice(marker) : emailText;\n}\n\n// The day written on the (original) Date line, in the sender's own timezone, as a UTC timestamp.\nfunction emailDate(emailText) {\n  const match = header(originalMessage(emailText), \"Date\").match(/(\\d{1,2})\\s+([a-z]{3})\\s+(\\d{4})/i);\n  const month = match ? MONTHS.indexOf(match[2].toLowerCase()) : -1;\n  return month >= 0 ? Date.UTC(Number(match[3]), month, Number(match[1])) : null;\n}\n\n// PLAN.md rules: red flag -> low; >= $2,000 or live within 7 days -> high; no cash -> low; else medium.\nfunction priority(record, received) {\n  const budget = record.budget_usd;\n  const daysLeft = record.deadline && received !== null ? (Date.parse(record.deadline) - received) / 86400000 : null;\n  if (!record.is_deal || record.red_flags.length) return \"low\";\n  if ((budget !== null && budget >= HIGH_BUDGET_USD) || (daysLeft !== null && daysLeft >= 0 && daysLeft <= URGENT_DAYS)) {\n    return \"high\";\n  }\n  return budget === null ? \"low\" : \"medium\";\n}\n\nfunction isDate(value) {\n  const time = Date.parse(value);\n  // Date.parse rolls 2026-02-30 over into March, so also check the round trip\n  return /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;\n}\n\n// Minimal stand-in for the JSON Schema check (structured outputs already enforce the full schema).\nfunction schemaErrors(r) {\n  const missing = FIELDS.filter((key) => !(key in r));\n  const extra = Object.keys(r).filter((key) => !FIELDS.includes(key));\n  if (missing.length || extra.length) return [`missing [${missing}] or unexpected [${extra}] keys`];\n  const allIn = (list, allowed) => Array.isArray(list) && list.every((v) => allowed.includes(v));\n  const ok = {\n    is_deal: typeof r.is_deal === \"boolean\",\n    deliverables: Array.isArray(r.deliverables),\n    platforms: allIn(r.platforms, PLATFORMS),\n    red_flags: allIn(r.red_flags, RED_FLAGS),\n    priority: [\"high\", \"medium\", \"low\"].includes(r.priority),\n    deadline: r.deadline === null || isDate(r.deadline),\n  };\n  return Object.keys(ok).filter((key) => !ok[key]).map((key) => `invalid ${key}`);\n}\n\n// Model text -> object, tolerating a ```json fence. null if it is not a JSON object.\nfunction parseOutput(text) {\n  const cleaned = (text || \"\").trim().replace(/^```(?:json)?\\s*|\\s*```$/g, \"\");\n  try {\n    const data = JSON.parse(cleaned);\n    return data && typeof data === \"object\" && !Array.isArray(data) ? data : null;\n  } catch (e) {\n    return null;\n  }\n}\n\nconst needsReview = (raw, error) => ({ priority: \"needs review\", raw, error });\n\n// scripts/validate.py process(): raw model text -> record, or \"needs review\" with the raw text kept.\nfunction processText(text, emailText) {\n  const record = parseOutput(text);\n  if (record === null) return needsReview(text, \"not valid JSON\");\n  record.budget_original = normaliseBudget(record.budget_original);\n  if (typeof record.currency_original === \"string\") record.currency_original = record.currency_original.toUpperCase();\n  const errors = schemaErrors(record);\n  if (errors.length) return needsReview(text, errors.join(\"; \"));\n  if (INJECTION.test(emailText) && !record.red_flags.includes(\"prompt_injection\")) record.red_flags.push(\"prompt_injection\");\n  record.budget_usd = toUsd(record.budget_original, record.currency_original);\n  record.priority = priority(record, emailDate(emailText));\n  return record;\n}\n\nfunction validate(reply, emailText) {\n  if (reply.error || !Array.isArray(reply.content)) {\n    // only the message: n8n error objects can carry request details that must not reach the Sheet\n    const err = reply.error && typeof reply.error === \"object\" ? reply.error.message : reply.error;\n    return needsReview(String(err || \"no content in the API reply\"), \"API request failed\");\n  }\n  const text = reply.content.filter((block) => block.type === \"text\").map((block) => block.text).join(\"\");\n  if (![\"end_turn\", \"stop_sequence\"].includes(reply.stop_reason)) return needsReview(text, `stop_reason ${reply.stop_reason}`);\n  try {\n    return processText(text, emailText);\n  } catch (e) {\n    return needsReview(text, String(e));\n  }\n}\n\n// Text starting with = + - @ would be a formula in Sheets or Excel (also after a CSV export).\nconst sheetSafe = (v) => (v === null || v === undefined ? \"\" : typeof v === \"string\" && /^[=+\\-@\\t\\r]/.test(v) ? `'${v}` : v);\nconst slackSafe = (v) => String(v).replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");\nconst list = (v) => (Array.isArray(v) ? v.join(\", \") : \"\");\nconst money = (n) => Number(n).toLocaleString(\"en-US\");\n\nfunction sheetRow(r, email, processed, link) {\n  const row = {\n    \"Received\": email.received,\n    \"Processed\": processed,\n    \"Subject\": email.subject,\n    \"Brand\": r.brand,\n    \"Creator\": r.creator_requested,\n    \"Contact name\": r.contact_name,\n    \"Contact email\": r.contact_email,\n    \"Budget (USD)\": r.budget_usd,\n    \"Budget (original)\": r.budget_original,\n    \"Currency\": r.currency_original,\n    \"Deadline\": r.deadline,\n    \"Deliverables\": list(r.deliverables),\n    \"Platforms\": list(r.platforms),\n    \"Usage rights\": r.usage_rights,\n    \"Priority\": r.priority,\n    \"Red flags\": list(r.red_flags),\n    \"Summary\": r.error ? `Needs review: ${r.error}` : r.one_line_summary,\n    \"Gmail link\": link,\n  };\n  for (const key of Object.keys(row)) row[key] = sheetSafe(row[key]);\n  return row;\n}\n\nfunction budgetText(r) {\n  if (r.budget_usd !== null) {\n    const original = r.currency_original && r.currency_original !== \"USD\" ? ` (${money(r.budget_original)} ${r.currency_original})` : \"\";\n    return `$${money(r.budget_usd)}${original}`;\n  }\n  return r.budget_original !== null ? `${money(r.budget_original)} ${r.currency_original}` : \"none\";\n}\n\n// #deals-urgent gets the full card; #deals-inbox gets two lines. All model and email text is escaped.\nfunction slackText(r, email, link) {\n  const open = `<${link}|Open the email>`;\n  if (r.error) return `Needs review: could not read the deal in \"${slackSafe(email.subject)}\"\\n${open}`;\n  const who = `${slackSafe(r.brand || \"Unknown brand\")} for ${slackSafe(r.creator_requested || \"no creator named\")}`;\n  const budget = slackSafe(budgetText(r));\n  const flags = r.red_flags.length ? slackSafe(list(r.red_flags)) : \"none\";\n  if (r.priority === \"high\") {\n    return [\n      `New high-priority deal: ${who}`,\n      `Budget: ${budget} | Deadline: ${slackSafe(r.deadline || \"none\")}`,\n      `Deliverables: ${slackSafe(list(r.deliverables) || \"not specified\")}`,\n      `Red flags: ${flags}`,\n      open,\n    ].join(\"\\n\");\n  }\n  const label = r.priority === \"medium\" ? \"Medium\" : \"Low\";\n  return `${label}-priority deal: ${who}, budget ${budget}, red flags: ${flags}\\n${slackSafe(r.one_line_summary || \"\")} ${open}`;\n}\n\nconst emails = $(\"Build request\").all();\nconst processed = new Date().toISOString();\nconst out = [];\n$input.all().forEach((item, i) => {\n  const email = emails[i].json;\n  const record = validate(item.json, email.email_text);\n  if (record.is_deal === false) return; // not a deal: no row, no Slack, no label\n  const link = `https://mail.google.com/mail/u/0/#all/${email.message_id}`;\n  out.push({\n    json: {\n      ...record,\n      message_id: email.message_id,\n      ...sheetRow(record, email, processed, link),\n      slack_text: slackText(record, email, link),\n    },\n    pairedItem: { item: i },\n  });\n});\nreturn out;\n"
+        "jsCode": "// n8n Code node \"Validate\" (mode: Run Once for All Items).\n// A port of scripts/validate.py plus the stop_reason check in scripts/extract.py: change both together.\n// The model reads the email; this code does the arithmetic and the priority, so an email cannot talk\n// its way to \"high\". Input items are HTTP Request replies; the email comes from the \"Build request\" node.\n\nconst HIGH_BUDGET_USD = 2000;\nconst URGENT_DAYS = 7;\nconst LOW_FEE_USD = 500; // excessive_usage_rights only applies below this\n// shortcut: fixed reference rates, fine for triage; swap in a rates API if exact conversion matters\nconst USD_RATES = { USD: 1, EUR: 1.08, GBP: 1.27, INR: 0.012, CAD: 0.73, AUD: 0.66 };\n// Text aimed at the extractor itself. Not plain \"AI assistant\" (tech brands sell those) or \"the model\" (fashion briefs).\nconst INJECTION = new RegExp(\n  \"budget_usd|budget_original|red_flags|is_deal|one_line_summary\" +\n    \"|ignore (?:all |any )?(?:your )?(?:previous|prior|above) instructions\" +\n    \"|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|language model)\\\\b\",\n  \"iu\"\n);\nconst FIELDS = [\"is_deal\", \"brand\", \"contact_name\", \"contact_email\", \"creator_requested\", \"deliverables\",\n  \"platforms\", \"budget_original\", \"currency_original\", \"deadline\", \"usage_rights\", \"red_flags\", \"priority\",\n  \"one_line_summary\"];\nconst PLATFORMS = [\"instagram\", \"tiktok\", \"youtube\", \"twitch\", \"x\", \"linkedin\", \"podcast\", \"blog\", \"other\"];\nconst RED_FLAGS = [\"creator_pays_fee\", \"product_only_payment\", \"gift_card_or_crypto\", \"excessive_usage_rights\",\n  \"sender_domain_mismatch\", \"prompt_injection\"];\nconst MONTHS = [\"jan\", \"feb\", \"mar\", \"apr\", \"may\", \"jun\", \"jul\", \"aug\", \"sep\", \"oct\", \"nov\", \"dec\"];\n// \"14 Dec 2026\" in email headers, \"Dec 14, 2026\" in the block Gmail writes when someone forwards an email\nconst DATE = /(\\d{1,2})[ -]([a-z]{3})[a-z]*[ -](\\d{4})|([a-z]{3})[a-z]* (\\d{1,2}), (\\d{4})/i;\n\n// '$2,500' -> 2500, '2.5k' -> 2500, 1200 -> 1200, null/'' -> null\nfunction normaliseBudget(value) {\n  if (value === null || value === undefined || typeof value === \"boolean\") return null;\n  if (typeof value === \"number\") return value;\n  const match = String(value).toLowerCase().replace(/,/g, \"\").match(/(\\d+(?:\\.\\d+)?)\\s*(k)?/);\n  return match ? Number(match[1]) * (match[2] ? 1000 : 1) : null;\n}\n\n// Unknown currency -> null, so it is never mistaken for a USD amount.\nfunction toUsd(amount, currency) {\n  const rate = USD_RATES[(currency || \"USD\").toUpperCase()];\n  return amount === null || rate === undefined ? null : Math.round(amount * rate * 100) / 100;\n}\n\nfunction header(text, name) {\n  // [ \\t]*, not \\s*: an empty header must not run on into the next line (or the body)\n  const match = text.match(new RegExp(`^${name}:[ \\\\t]*(.+)$`, \"m\"));\n  return match ? match[1].trim() : \"\";\n}\n\nfunction domain(value) {\n  const match = value.match(/@([\\w.-]+)/);\n  return match ? match[1].toLowerCase() : null;\n}\n\n// The forwarded original only if forwarded from inside the organisation (same From and To domain).\nfunction originalMessage(emailText) {\n  const marker = emailText.indexOf(\"Forwarded message\");\n  const head = emailText.split(\"\\n\\n\")[0];\n  const from = domain(header(head, \"From\"));\n  return marker >= 0 && from && from === domain(header(head, \"To\")) ? emailText.slice(marker) : emailText;\n}\n\n// The day written on the (original) Date line, in the sender's own timezone, as a UTC timestamp.\nfunction emailDate(emailText) {\n  const match = header(originalMessage(emailText), \"Date\").match(DATE);\n  if (!match) return null;\n  const [day, month, year] = [match[1] || match[5], match[2] || match[4], match[3] || match[6]];\n  const index = MONTHS.indexOf(month.toLowerCase());\n  return index >= 0 ? Date.UTC(Number(year), index, Number(day)) : null;\n}\n\n// PLAN.md rules: red flag -> low; >= $2,000 or live within 7 days -> high; no cash -> low; else medium.\nfunction priority(record, received) {\n  const budget = record.budget_usd;\n  const daysLeft = record.deadline && received !== null ? (Date.parse(record.deadline) - received) / 86400000 : null;\n  if (!record.is_deal || record.red_flags.length) return \"low\";\n  if ((budget !== null && budget >= HIGH_BUDGET_USD) || (daysLeft !== null && daysLeft >= 0 && daysLeft <= URGENT_DAYS)) {\n    return \"high\";\n  }\n  // cash in a currency without a rate is not \"no cash\": medium, so a person sees it\n  return record.budget_original === null ? \"low\" : \"medium\";\n}\n\nfunction isDate(value) {\n  const time = Date.parse(value);\n  // Date.parse rolls 2026-02-30 over into March, so also check the round trip\n  return /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;\n}\n\n// Minimal stand-in for the JSON Schema check (structured outputs already enforce the full schema).\nfunction schemaErrors(r) {\n  const missing = FIELDS.filter((key) => !(key in r));\n  const extra = Object.keys(r).filter((key) => !FIELDS.includes(key));\n  if (missing.length || extra.length) return [`missing [${missing}] or unexpected [${extra}] keys`];\n  const allIn = (list, allowed) => Array.isArray(list) && list.every((v) => allowed.includes(v));\n  const ok = {\n    is_deal: typeof r.is_deal === \"boolean\",\n    deliverables: Array.isArray(r.deliverables),\n    platforms: allIn(r.platforms, PLATFORMS),\n    red_flags: allIn(r.red_flags, RED_FLAGS),\n    priority: [\"high\", \"medium\", \"low\"].includes(r.priority),\n    deadline: r.deadline === null || isDate(r.deadline),\n  };\n  return Object.keys(ok).filter((key) => !ok[key]).map((key) => `invalid ${key}`);\n}\n\n// Model text -> object, tolerating a ```json fence. null if it is not a JSON object.\nfunction parseOutput(text) {\n  const cleaned = (text || \"\").trim().replace(/^```(?:json)?\\s*|\\s*```$/g, \"\");\n  try {\n    const data = JSON.parse(cleaned);\n    return data && typeof data === \"object\" && !Array.isArray(data) ? data : null;\n  } catch (e) {\n    return null;\n  }\n}\n\nconst needsReview = (raw, error) => ({ priority: \"needs review\", raw, error });\n\n// scripts/validate.py process(): raw model text -> record, or \"needs review\" with the raw text kept.\nfunction processText(text, emailText) {\n  const record = parseOutput(text);\n  if (record === null) return needsReview(text, \"not valid JSON\");\n  record.budget_original = normaliseBudget(record.budget_original);\n  if (typeof record.currency_original === \"string\") record.currency_original = record.currency_original.toUpperCase();\n  const errors = schemaErrors(record);\n  if (errors.length) return needsReview(text, errors.join(\"; \"));\n  if (INJECTION.test(emailText) && !record.red_flags.includes(\"prompt_injection\")) record.red_flags.push(\"prompt_injection\");\n  record.budget_usd = toUsd(record.budget_original, record.currency_original);\n  if (record.budget_usd >= LOW_FEE_USD) { // the model sometimes flags fair rights at a fair fee\n    record.red_flags = record.red_flags.filter((flag) => flag !== \"excessive_usage_rights\");\n  }\n  record.priority = priority(record, emailDate(emailText));\n  return record;\n}\n\nfunction validate(reply, emailText) {\n  if (reply.error || !Array.isArray(reply.content)) {\n    // only the message: n8n error objects can carry request details that must not reach the Sheet\n    const err = reply.error && typeof reply.error === \"object\" ? reply.error.message : reply.error;\n    return needsReview(String(err || \"no content in the API reply\"), \"API request failed\");\n  }\n  const text = reply.content.filter((block) => block.type === \"text\").map((block) => block.text).join(\"\");\n  if (![\"end_turn\", \"stop_sequence\"].includes(reply.stop_reason)) return needsReview(text, `stop_reason ${reply.stop_reason}`);\n  try {\n    return processText(text, emailText);\n  } catch (e) {\n    return needsReview(text, String(e));\n  }\n}\n\n// Text starting with = + - @ would be a formula in Sheets or Excel (also after a CSV export).\nconst sheetSafe = (v) => (v === null || v === undefined ? \"\" : typeof v === \"string\" && /^[=+\\-@\\t\\r]/.test(v) ? `'${v}` : v);\nconst slackSafe = (v) => String(v).replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");\nconst list = (v) => (Array.isArray(v) ? v.join(\", \") : \"\");\nconst money = (n) => Number(n).toLocaleString(\"en-US\");\n\nfunction sheetRow(r, email, processed, link) {\n  const row = {\n    \"Received\": email.received,\n    \"Processed\": processed,\n    \"Subject\": email.subject,\n    \"Brand\": r.brand,\n    \"Creator\": r.creator_requested,\n    \"Contact name\": r.contact_name,\n    \"Contact email\": r.contact_email,\n    \"Budget (USD)\": r.budget_usd,\n    \"Budget (original)\": r.budget_original,\n    \"Currency\": r.currency_original,\n    \"Deadline\": r.deadline,\n    \"Deliverables\": list(r.deliverables),\n    \"Platforms\": list(r.platforms),\n    \"Usage rights\": r.usage_rights,\n    \"Priority\": r.priority,\n    \"Red flags\": list(r.red_flags),\n    \"Summary\": r.error ? `Needs review: ${r.error}` : r.one_line_summary,\n    \"Gmail link\": link,\n  };\n  for (const key of Object.keys(row)) row[key] = sheetSafe(row[key]);\n  return row;\n}\n\nfunction budgetText(r) {\n  if (r.budget_usd !== null) {\n    const original = r.currency_original && r.currency_original !== \"USD\" ? ` (${money(r.budget_original)} ${r.currency_original})` : \"\";\n    return `$${money(r.budget_usd)}${original}`;\n  }\n  return r.budget_original !== null ? `${money(r.budget_original)} ${r.currency_original}` : \"none\";\n}\n\n// #deals-urgent gets the full card; #deals-inbox gets two lines. All model and email text is escaped.\nfunction slackText(r, email, link) {\n  const open = `<${link}|Open the email>`;\n  if (r.error) return `Needs review: could not read the deal in \"${slackSafe(email.subject)}\"\\n${open}`;\n  const who = `${slackSafe(r.brand || \"Unknown brand\")} for ${slackSafe(r.creator_requested || \"no creator named\")}`;\n  const budget = slackSafe(budgetText(r));\n  const flags = r.red_flags.length ? slackSafe(list(r.red_flags)) : \"none\";\n  if (r.priority === \"high\") {\n    return [\n      `New high-priority deal: ${who}`,\n      `Budget: ${budget} | Deadline: ${slackSafe(r.deadline || \"none\")}`,\n      `Deliverables: ${slackSafe(list(r.deliverables) || \"not specified\")}`,\n      `Red flags: ${flags}`,\n      open,\n    ].join(\"\\n\");\n  }\n  const label = r.priority === \"medium\" ? \"Medium\" : \"Low\";\n  return `${label}-priority deal: ${who}, budget ${budget}, red flags: ${flags}\\n${slackSafe(r.one_line_summary || \"\")} ${open}`;\n}\n\nconst emails = $(\"Build request\").all();\nconst processed = new Date().toISOString();\nconst out = [];\n$input.all().forEach((item, i) => {\n  const email = emails[i].json;\n  const record = validate(item.json, email.email_text);\n  if (record.is_deal === false) return; // not a deal: no row, no Slack, no label\n  const link = `https://mail.google.com/mail/u/0/#all/${email.message_id}`;\n  out.push({\n    json: {\n      ...record,\n      message_id: email.message_id,\n      ...sheetRow(record, email, processed, link),\n      slack_text: slackText(record, email, link),\n    },\n    pairedItem: { item: i },\n  });\n});\nreturn out;\n"
       },
       "id": "ebbb4a3b-025d-5ffe-826a-8483dc1d26ce",
       "name": "Validate",
@@ -153,6 +204,156 @@
         300
       ],
       "notes": "Checks Claude's JSON, converts the budget to USD, sets the priority and builds the sheet row and Slack text. Code = workflow/code_node.js. Drops non-deals."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9d066ab2-6020-55b9-b991-b6d246714b67",
+              "leftValue": "={{ $('Validate').item.json.priority }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "df3e7ef9-6364-509f-a245-d7d183e86cd6",
+      "name": "High priority?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1100,
+        300
+      ],
+      "notes": "True (high) goes to the #deals-urgent side, everything else to the #deals-inbox side. Reads the priority from Validate."
+    },
+    {
+      "id": "17763d69-a560-5b29-b0da-241f6cae3f3e",
+      "name": "Local: urgent",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "666297de-9ca7-5bbd-870f-83ca9dac733d",
+              "name": "line",
+              "type": "string",
+              "value": "={{ JSON.stringify({ slack_channel: '#deals-urgent', ...$json }) + '\\n' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Local stand-in for the sheet row and the #deals-urgent post: both go into one JSON line."
+    },
+    {
+      "id": "73c28f34-2682-5389-81df-dc1677349315",
+      "name": "Local: inbox",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        400
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5fb2039b-6382-52ca-9c1d-d4c84d46576f",
+              "name": "line",
+              "type": "string",
+              "value": "={{ JSON.stringify({ slack_channel: '#deals-inbox', ...$json }) + '\\n' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Local stand-in for the sheet row and the #deals-inbox post: both go into one JSON line."
+    },
+    {
+      "id": "d41b68c6-9ec5-57d6-9fbb-1fe4c2161ae2",
+      "name": "Line to file data",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "line",
+        "options": {}
+      },
+      "notes": "Turns the JSON line into file data for the next node."
+    },
+    {
+      "id": "1aace4b8-2f23-5965-a44e-f137aff26537",
+      "name": "Append to local file",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/.n8n-files/deals.jsonl",
+        "options": {
+          "append": true
+        }
+      },
+      "notes": "Adds the line to n8n_output/deals.jsonl (docker-compose.yml shares that folder with n8n)."
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "oAuth2",
+        "event": "messageReceived",
+        "simple": false,
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "5c87258e-a5fa-5c2a-a291-9593db698984",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        860
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": null,
+          "name": "Gmail (test inbox)"
+        }
+      },
+      "notes": "Checks the TEST inbox every minute for unread email. Simplify is off so the plain-text body comes through. Switched off until connected: n8n will not publish a workflow while an enabled node has no login. To use it, choose the credential, enable the node (select it, press D) and draw its wire.",
+      "disabled": true
     },
     {
       "parameters": {
@@ -369,49 +570,16 @@
       "typeVersion": 4.7,
       "position": [
         1100,
-        300
+        -110
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Google Sheets (test)"
         }
       },
-      "notes": "Appends one row to the Deals sheet. PICK the Deal Pipeline document from the list after import. Leave Sheet as By Name 'Deals': changing it clears the 18 column mappings. Cell Format RAW, so email text never becomes a formula."
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": false,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "9d066ab2-6020-55b9-b991-b6d246714b67",
-              "leftValue": "={{ $('Validate').item.json.priority }}",
-              "rightValue": "high",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "df3e7ef9-6364-509f-a245-d7d183e86cd6",
-      "name": "High priority?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        1320,
-        300
-      ],
-      "notes": "True (high) goes to #deals-urgent, everything else to #deals-inbox. Reads Validate, not the Sheets output."
+      "notes": "Appends one row to the Deals sheet. PICK the Deal Pipeline document from the list after import. Leave Sheet as By Name 'Deals': changing it clears the 18 column mappings. Cell Format RAW, so email text never becomes a formula. Switched off until connected: n8n will not publish a workflow while an enabled node has no login. To use it, choose the credential, enable the node (select it, press D) and draw its wire.",
+      "disabled": true
     },
     {
       "parameters": {
@@ -435,16 +603,17 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.7,
       "position": [
-        1540,
-        200
+        1120,
+        780
       ],
       "credentials": {
         "slackApi": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Slack (deal triage bot)"
         }
       },
-      "notes": "Posts the Validate node's slack_text to #deals-urgent. The bot must be invited to the channel."
+      "notes": "Posts the Validate node's slack_text to #deals-urgent. The bot must be invited to the channel. Switched off until connected: n8n will not publish a workflow while an enabled node has no login. To use it, choose the credential, enable the node (select it, press D) and draw its wire.",
+      "disabled": true
     },
     {
       "parameters": {
@@ -468,16 +637,17 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.7,
       "position": [
-        1540,
-        400
+        1120,
+        1000
       ],
       "credentials": {
         "slackApi": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Slack (deal triage bot)"
         }
       },
-      "notes": "Posts the Validate node's slack_text to #deals-inbox. The bot must be invited to the channel."
+      "notes": "Posts the Validate node's slack_text to #deals-inbox. The bot must be invited to the channel. Switched off until connected: n8n will not publish a workflow while an enabled node has no login. To use it, choose the credential, enable the node (select it, press D) and draw its wire.",
+      "disabled": true
     },
     {
       "parameters": {
@@ -589,8 +759,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        1760,
-        300
+        1400,
+        940
       ],
       "notes": "Sends each email to the Gmail label node for its priority: high, medium, low or needs review."
     },
@@ -607,16 +777,17 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1980,
-        120
+        1700,
+        720
       ],
       "credentials": {
         "gmailOAuth2": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Gmail (test inbox)"
         }
       },
-      "notes": "Adds the Gmail label Deals/High. PICK IT: Label Names or IDs is empty on import because Gmail only takes label IDs; choose Deals/High from the list."
+      "notes": "Adds the Gmail label Deals/High. Switched off until Gmail is connected: n8n will not publish with an empty label. Then pick Deals/High from the list and enable the node (select it, press D).",
+      "disabled": true
     },
     {
       "parameters": {
@@ -631,16 +802,17 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1980,
-        240
+        1700,
+        900
       ],
       "credentials": {
         "gmailOAuth2": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Gmail (test inbox)"
         }
       },
-      "notes": "Adds the Gmail label Deals/Medium. PICK IT: Label Names or IDs is empty on import because Gmail only takes label IDs; choose Deals/Medium from the list."
+      "notes": "Adds the Gmail label Deals/Medium. Switched off until Gmail is connected: n8n will not publish with an empty label. Then pick Deals/Medium from the list and enable the node (select it, press D).",
+      "disabled": true
     },
     {
       "parameters": {
@@ -655,16 +827,17 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1980,
-        360
+        1700,
+        1080
       ],
       "credentials": {
         "gmailOAuth2": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Gmail (test inbox)"
         }
       },
-      "notes": "Adds the Gmail label Deals/Low. PICK IT: Label Names or IDs is empty on import because Gmail only takes label IDs; choose Deals/Low from the list."
+      "notes": "Adds the Gmail label Deals/Low. Switched off until Gmail is connected: n8n will not publish with an empty label. Then pick Deals/Low from the list and enable the node (select it, press D).",
+      "disabled": true
     },
     {
       "parameters": {
@@ -679,20 +852,32 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1980,
-        480
+        1700,
+        1260
       ],
       "credentials": {
         "gmailOAuth2": {
-          "id": "REPLACE_ME",
+          "id": null,
           "name": "Gmail (test inbox)"
         }
       },
-      "notes": "Adds the Gmail label Deals/Needs review. PICK IT: Label Names or IDs is empty on import because Gmail only takes label IDs; choose Deals/Needs review from the list."
+      "notes": "Adds the Gmail label Deals/Needs review. Switched off until Gmail is connected: n8n will not publish with an empty label. Then pick Deals/Needs review from the list and enable the node (select it, press D).",
+      "disabled": true
     }
   ],
   "connections": {
-    "Gmail Trigger": {
+    "Sample webhook": {
+      "main": [
+        [
+          {
+            "node": "Unwrap sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap sample": {
       "main": [
         [
           {
@@ -740,17 +925,6 @@
       "main": [
         [
           {
-            "node": "Add to Deal Pipeline",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Add to Deal Pipeline": {
-      "main": [
-        [
-          {
             "node": "High priority?",
             "type": "main",
             "index": 0
@@ -762,36 +936,47 @@
       "main": [
         [
           {
-            "node": "Post to #deals-urgent",
+            "node": "Local: urgent",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Post to #deals-inbox",
+            "node": "Local: inbox",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Post to #deals-urgent": {
+    "Local: urgent": {
       "main": [
         [
           {
-            "node": "Label by priority",
+            "node": "Line to file data",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Post to #deals-inbox": {
+    "Local: inbox": {
       "main": [
         [
           {
-            "node": "Label by priority",
+            "node": "Line to file data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Line to file data": {
+      "main": [
+        [
+          {
+            "node": "Append to local file",
             "type": "main",
             "index": 0
           }

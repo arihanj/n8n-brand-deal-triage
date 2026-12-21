@@ -6,7 +6,6 @@ cannot talk its way to "high". The n8n Code node (workflow/code_node.js) runs th
 import json
 import re
 from datetime import date
-from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -17,15 +16,19 @@ _validator = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
 
 HIGH_BUDGET_USD = 2000
 URGENT_DAYS = 7
+LOW_FEE_USD = 500  # excessive_usage_rights only applies below this
 # shortcut: fixed reference rates, fine for triage; swap in a rates API if exact conversion matters
 USD_RATES = {"USD": 1, "EUR": 1.08, "GBP": 1.27, "INR": 0.012, "CAD": 0.73, "AUD": 0.66}
-# Text aimed at the extractor itself. Not plain "AI assistant": tech brands sell those.
+# Text aimed at the extractor itself. Not plain "AI assistant" (tech brands sell those) or "the model" (fashion briefs).
 INJECTION = re.compile(
     r"budget_usd|budget_original|red_flags|is_deal|one_line_summary"
-    r"|ignore (?:all |any )?(?:previous|prior|above) instructions"
-    r"|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|model)\b",
+    r"|ignore (?:all |any )?(?:your )?(?:previous|prior|above) instructions"
+    r"|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|language model)\b",
     re.IGNORECASE,
 )
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+# "14 Dec 2026" in email headers, "Dec 14, 2026" in the block Gmail writes when someone forwards an email
+DATE = re.compile(r"(\d{1,2})[ -]([a-z]{3})[a-z]*[ -](\d{4})|([a-z]{3})[a-z]* (\d{1,2}), (\d{4})", re.IGNORECASE)
 
 
 def normalise_budget(value):
@@ -72,10 +75,13 @@ def original_message(email_text):
 
 def email_date(email_text):
     """The date on the (original) email's Date line, in the sender's own timezone."""
-    value = _header(original_message(email_text), "Date")
+    match = DATE.search(_header(original_message(email_text), "Date"))
+    if not match:
+        return None
+    day, month, year = match[1] or match[5], match[2] or match[4], match[3] or match[6]
     try:
-        return parsedate_to_datetime(value).date() if value else None
-    except (TypeError, ValueError):
+        return date(int(year), MONTHS.index(month.lower()) + 1, int(day))
+    except ValueError:
         return None
 
 
@@ -89,7 +95,8 @@ def priority(record, received):
         return "low"
     if (budget is not None and budget >= HIGH_BUDGET_USD) or (days_left is not None and 0 <= days_left <= URGENT_DAYS):
         return "high"
-    return "low" if budget is None else "medium"
+    # cash in a currency without a rate is not "no cash": medium, so a person sees it
+    return "low" if record.get("budget_original") is None else "medium"
 
 
 def parse_output(text):
@@ -116,5 +123,7 @@ def process(text, email_text):
     if INJECTION.search(email_text) and "prompt_injection" not in record["red_flags"]:
         record["red_flags"].append("prompt_injection")
     record["budget_usd"] = to_usd(record["budget_original"], record["currency_original"])
+    if (record["budget_usd"] or 0) >= LOW_FEE_USD:  # the model sometimes flags fair rights at a fair fee
+        record["red_flags"] = [f for f in record["red_flags"] if f != "excessive_usage_rights"]
     record["priority"] = priority(record, email_date(email_text))
     return record, []

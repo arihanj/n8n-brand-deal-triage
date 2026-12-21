@@ -7,8 +7,9 @@ import subprocess
 import pytest
 
 from check_export import scan
-from eval_extraction import DEAL_KEYWORDS
+from eval_extraction import DEAL_KEYWORDS, load_emails
 from extract import API_SCHEMA, MAX_TOKENS, SYSTEM_PROMPT, user_message
+from run_n8n_samples import as_gmail
 from validate import ROOT
 
 WORKFLOW = json.loads((ROOT / "workflow" / "brand_deal_triage.json").read_text(encoding="utf-8"))
@@ -88,29 +89,43 @@ def test_sheet_columns_match_the_header_template():
 
 def test_wiring_matches_the_build_guide():
     flow = {src: [[c["node"] for c in out] for out in conns["main"]] for src, conns in WORKFLOW["connections"].items()}
+    labels = ["Label Deals/High", "Label Deals/Medium", "Label Deals/Low", "Label Deals/Needs review"]
     assert flow == {
-        "Gmail Trigger": [["Deal keywords"]],
+        "Sample webhook": [["Unwrap sample"]],
+        "Unwrap sample": [["Deal keywords"]],
         "Deal keywords": [["Build request"]],
         "Build request": [["Call Claude"]],
         "Call Claude": [["Validate"]],
-        "Validate": [["Add to Deal Pipeline"]],
-        "Add to Deal Pipeline": [["High priority?"]],
-        "High priority?": [["Post to #deals-urgent"], ["Post to #deals-inbox"]],
-        "Post to #deals-urgent": [["Label by priority"]],
-        "Post to #deals-inbox": [["Label by priority"]],
-        "Label by priority": [["Label Deals/High"], ["Label Deals/Medium"], ["Label Deals/Low"],
-                              ["Label Deals/Needs review"]],
+        "Validate": [["High priority?"]],
+        "High priority?": [["Local: urgent"], ["Local: inbox"]],
+        "Local: urgent": [["Line to file data"]],
+        "Local: inbox": [["Line to file data"]],
+        "Line to file data": [["Append to local file"]],
+        "Label by priority": [[label] for label in labels],
     }
-    assert set(NODES) == set(flow) | {"Label Deals/High", "Label Deals/Medium", "Label Deals/Low",
-                                      "Label Deals/Needs review"}
-    assert all(node.get("notes") for node in WORKFLOW["nodes"])
+    # n8n refuses to publish while an enabled node has no login, so everything not connected yet is off
+    unconnected = {"Gmail Trigger", "Add to Deal Pipeline", "Post to #deals-urgent", "Post to #deals-inbox", *labels}
+    assert {name for name, node in NODES.items() if node.get("disabled")} == unconnected
+    assert all(node.get("notes") for node in WORKFLOW["nodes"] if not node["type"].endswith("stickyNote"))
+    # n8n runs the upper branch first: once wired, the sheet row is written before Slack can fail
+    height = {name: node["position"][1] for name, node in NODES.items()}
+    assert height["Add to Deal Pipeline"] < height["High priority?"]
+    assert height["Local: urgent"] < height["Post to #deals-urgent"] and height["Local: inbox"] < height["Post to #deals-inbox"]
     assert WORKFLOW["active"] is False and NODES["Call Claude"]["onError"] == "continueRegularOutput"
+
+
+def test_the_sample_webhook_sends_claude_the_same_email_as_the_offline_eval():
+    if not shutil.which("node"):
+        pytest.skip("node is not on PATH")
+    for email_id, text in load_emails().items():
+        result = subprocess.run(["node", "-e", HARNESS], capture_output=True, text=True, encoding="utf-8",
+                                input=json.dumps({"code": BUILD, "item": as_gmail(email_id, text)}))
+        [item] = json.loads(result.stdout)
+        assert item["json"]["body"]["messages"][0]["content"] == user_message(text), email_id
 
 
 def test_credentials_are_references_only():
     for node in WORKFLOW["nodes"]:
         for kind, ref in node.get("credentials", {}).items():
-            assert ref == {"id": "REPLACE_ME", "name": CREDENTIALS[kind]}, node["name"]
-    rest = [{k: v for k, v in node.items() if k != "credentials"} for node in WORKFLOW["nodes"]]
-    assert "REPLACE" not in json.dumps(rest)  # no placeholder where a secret would go
+            assert ref == {"id": None, "name": CREDENTIALS[kind]}, node["name"]  # n8n links them by name
     assert scan(WORKFLOW) == []

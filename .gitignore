@@ -6,7 +6,11 @@
 # local state
 .n8n/
 .cache/
+n8n_output/
 results/*.tmp
+# exports and logs from a live inbox
+results/live_*
+results/send_log.csv
 .venv/
 __pycache__/
 .pytest_cache/

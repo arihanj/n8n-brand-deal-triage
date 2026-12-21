@@ -23,7 +23,7 @@ def test_perfect_sheet_scores_perfectly():
     s = score(_perfect_rows(), log)
     assert s["mistakes"] == [] and s["rows_for_deals"] == s["deals"] == 18
     assert s["non_deals_without_row"] == 3 and s["scams_flagged"] == 3
-    assert s["avg_seconds_send_to_row"] == 15.0 and s["unmatched_rows"] == 0
+    assert s["avg_seconds_send_to_row"] == 15.0 and s["unmatched_rows"] == 0 and s["brand_and_budget"] == 17
 
 
 def test_wrong_cells_are_reported():
