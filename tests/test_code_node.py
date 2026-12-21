@@ -118,6 +118,15 @@ def test_forward_uses_the_original_date_only_from_inside_the_org():
     assert_same_as_python(out["spoofed"], json.dumps(reply), spoofed)
 
 
+def test_an_empty_date_line_is_not_read_from_the_body():
+    email = ("From: Lena <lena@brewhaus.example>\nTo: sam@agency.example\nSubject: collab\nDate:\n\n"
+             "2 TikToks live by 14 Jan 2027, $800")
+    reply = {**model_reply("01"), "budget_original": 800, "deadline": "2027-01-14"}
+    js = run_node({"no_date": (api_reply(reply), email)})["no_date"]
+    assert js["priority"] == "medium"  # no received date, so the 7-day rule cannot apply
+    assert_same_as_python(js, json.dumps(reply), email)
+
+
 def test_model_text_cannot_become_a_formula_or_a_slack_mention():
     reply = {**model_reply("02"), "brand": '=HYPERLINK("http://x.example","Kettle")',
              "one_line_summary": "<!channel> pay now & <b>"}

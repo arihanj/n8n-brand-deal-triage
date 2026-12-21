@@ -24,7 +24,7 @@ Both paths need Steps 1 and 2 first.
 
 ## Before you start
 
-- **n8n running locally.** n8n 3.x only runs in Docker. With Docker Desktop installed, run `docker compose up -d` in this folder, then open http://localhost:5678 and set up the local owner login n8n asks for.
+- **n8n running locally.** n8n 3.x only runs in Docker. With Docker Desktop installed and running, run `docker compose up -d` in the repo's top folder (where `docker-compose.yml` is), then open http://localhost:5678 and set up the local owner login n8n asks for.
 - **A fresh test Gmail account** used only for this project. Never connect a personal inbox: the workflow reads every new unread email in it.
 - **The Deal Pipeline sheet** in that test account's Google Drive. Follow [docs/sheet_setup.md](../docs/sheet_setup.md).
 - **A Slack workspace where you can install apps**, with two channels: `#deals-urgent` and `#deals-inbox`.
@@ -294,12 +294,13 @@ Click **Publish** (or press **Shift+P**). n8n saves your edits automatically.
 
 `scripts/send_samples.py` sends the fake sample emails to the test inbox as forwards, 10 seconds apart.
 
-1. In `.env` (git-ignored), set `TEST_GMAIL_ADDRESS` and `TEST_GMAIL_APP_PASSWORD` (a Gmail app password for the test account).
+1. Copy `.env.example` to `.env` (git-ignored) if you have not yet, and set `TEST_GMAIL_ADDRESS` and `TEST_GMAIL_APP_PASSWORD` (a Gmail app password for the test account).
 2. Make sure the workflow is **published**.
-3. From the repo folder, with the virtual environment active, run:
+3. From the repo folder, using the virtual environment from the README, run:
 
    ```text
-   python scripts/send_samples.py --only 01,13,18
+   .venv/bin/python scripts/send_samples.py --only 01,13,18       (macOS/Linux)
+   .venv\Scripts\python scripts/send_samples.py --only 01,13,18   (Windows)
    ```
 
    Add `--dry-run` first if you only want to see what would be sent.
@@ -334,7 +335,7 @@ Click **Publish** (or press **Shift+P**). n8n saves your edits automatically.
 
 ## Version notes
 
-Written in December 2026 against n8n 3.6 (stable). Node versions in the workflow file: Gmail Trigger 1.4, Filter 2.4, Code 2, HTTP Request 4.5, Google Sheets 4.7, IF 2.4, Slack 2.7, Switch 3.5, Gmail 2.2.
+Written in December 2026 for n8n 3.6 (stable), before the workflow was first imported into a live n8n. If a screen differs from this guide, go by what n8n shows. Node versions in the workflow file: Gmail Trigger 1.4, Filter 2.4, Code 2, HTTP Request 4.5, Google Sheets 4.7, IF 2.4, Slack 2.7, Switch 3.5, Gmail 2.2.
 
 Things that differ from older n8n tutorials:
 

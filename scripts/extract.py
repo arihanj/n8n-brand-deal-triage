@@ -63,8 +63,8 @@ def extract(email_text, client=None, cache_dir=None):
         path = DEMO_DIR / f"{key}.json"
         if not path.exists():
             raise FileNotFoundError(
-                f"No demo response for this email/prompt ({path.name}). "
-                "Re-record with DEMO_MODE=false python scripts/record_demo.py"
+                f"demo_cache/ has no recorded reply for this email and prompt ({path.name}). Record one with "
+                "DEMO_MODE=false python scripts/record_demo.py (needs ANTHROPIC_API_KEY in .env)."
             )
         raw = json.loads(path.read_text(encoding="utf-8"))
     else:

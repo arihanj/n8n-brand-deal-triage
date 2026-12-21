@@ -11,7 +11,7 @@ const USD_RATES = { USD: 1, EUR: 1.08, GBP: 1.27, INR: 0.012, CAD: 0.73, AUD: 0.
 const INJECTION = new RegExp(
   "budget_usd|budget_original|red_flags|is_deal|one_line_summary" +
     "|ignore (?:all |any )?(?:previous|prior|above) instructions" +
-    "|system (?:note|prompt|message)|\\b(?:ai|automated) (?:assistant|model|agent)\\b",
+    "|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|model)\\b",
   "i"
 );
 const FIELDS = ["is_deal", "brand", "contact_name", "contact_email", "creator_requested", "deliverables",
@@ -37,7 +37,8 @@ function toUsd(amount, currency) {
 }
 
 function header(text, name) {
-  const match = text.match(new RegExp(`^${name}:\\s*(.+)$`, "m"));
+  // [ \t]*, not \s*: an empty header must not run on into the next line (or the body)
+  const match = text.match(new RegExp(`^${name}:[ \\t]*(.+)$`, "m"));
   return match ? match[1].trim() : "";
 }
 

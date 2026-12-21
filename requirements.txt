@@ -1,4 +1,4 @@
-anthropic>=2.0
+anthropic>=2.23  # tested version; call_api() needs output_config
 python-dotenv>=1.0
 jsonschema>=4.20
 pytest>=8.0

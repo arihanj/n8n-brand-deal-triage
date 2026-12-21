@@ -4,7 +4,7 @@ services:
     image: docker.n8n.io/n8nio/n8n:latest
     restart: unless-stopped
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"  # this machine only: n8n holds the Gmail, Sheets and Slack credentials
     environment:
       # read from .env next to this file; only n8n settings go in, never the API key
       GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Asia/Kolkata}

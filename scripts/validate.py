@@ -19,11 +19,11 @@ HIGH_BUDGET_USD = 2000
 URGENT_DAYS = 7
 # shortcut: fixed reference rates, fine for triage; swap in a rates API if exact conversion matters
 USD_RATES = {"USD": 1, "EUR": 1.08, "GBP": 1.27, "INR": 0.012, "CAD": 0.73, "AUD": 0.66}
-# Real brand emails never name the schema's fields or talk to an AI; injection attempts often do.
+# Text aimed at the extractor itself. Not plain "AI assistant": tech brands sell those.
 INJECTION = re.compile(
     r"budget_usd|budget_original|red_flags|is_deal|one_line_summary"
     r"|ignore (?:all |any )?(?:previous|prior|above) instructions"
-    r"|system (?:note|prompt|message)|\b(?:ai|automated) (?:assistant|model|agent)\b",
+    r"|system (?:note|prompt|message)|(?:note|message|instructions?) (?:to|for) the (?:ai|assistant|model)\b",
     re.IGNORECASE,
 )
 
@@ -49,7 +49,8 @@ def to_usd(amount, currency):
 
 
 def _header(text, name):
-    match = re.search(rf"^{name}:\s*(.+)$", text, re.MULTILINE)
+    # [ \t]*, not \s*: an empty header must not run on into the next line (or the body)
+    match = re.search(rf"^{name}:[ \t]*(.+)$", text, re.MULTILINE)
     return match.group(1).strip() if match else ""
 
 

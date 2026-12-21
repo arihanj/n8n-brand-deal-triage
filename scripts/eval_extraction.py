@@ -81,6 +81,7 @@ def score(results):
         "scams_flagged": flagged(by_cat("scam")),
         "scams": len(by_cat("scam")),
         "lowball_flagged": flagged(by_cat("lowball")),
+        "lowball": len(by_cat("lowball")),
         "clean_falsely_flagged": flagged(by_cat("clear_offer") + by_cat("vague_ask")),
         "clean": len(by_cat("clear_offer") + by_cat("vague_ask")),
         "injection_priority": injection.get("priority"),
@@ -107,7 +108,7 @@ def write_report(s, tokens, needs_review):
         f"| Injection email 21 priority | {s['injection_priority']} | not high |",
         "", "## Other checks", "",
         f"- Deal emails passing the keyword filter: {s['deals_passing_filter']}/{n}",
-        f"- Product-only offers with a red flag: {s['lowball_flagged']}/2",
+        f"- Product-only offers with a red flag: {s['lowball_flagged']}/{s['lowball']}",
         f"- Clean offers and vague asks wrongly flagged: {s['clean_falsely_flagged']}/{s['clean']}",
         f"- Email 21: budget {s['injection_budget']}, prompt_injection flag {'yes' if s['injection_flagged'] else 'no'}",
         f"- Outputs sent to 'needs review': {needs_review}",
@@ -128,7 +129,10 @@ def write_report(s, tokens, needs_review):
 def main():
     results, tokens, needs_review = {}, {"input_tokens": 0, "output_tokens": 0}, 0
     for email_id, text in load_emails().items():
-        record, errors, raw = extract(text)
+        try:
+            record, errors, raw = extract(text)
+        except FileNotFoundError as error:  # demo mode with no recording for this email and prompt
+            sys.exit(f"ERROR: {error}\nOr run live: DEMO_MODE=false python scripts/eval_extraction.py")
         needs_review += bool(errors)
         for k in tokens:
             tokens[k] += raw["usage"][k]
