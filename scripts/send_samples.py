@@ -54,9 +54,12 @@ def main():
         return
 
     load_dotenv(ROOT / ".env")
-    to_addr = os.environ["TEST_GMAIL_ADDRESS"]
+    to_addr = os.getenv("TEST_GMAIL_ADDRESS")
     from_addr = os.getenv("SENDER_GMAIL_ADDRESS") or to_addr
-    password = os.getenv("SENDER_GMAIL_APP_PASSWORD") or os.environ["TEST_GMAIL_APP_PASSWORD"]
+    password = os.getenv("SENDER_GMAIL_APP_PASSWORD") or os.getenv("TEST_GMAIL_APP_PASSWORD")
+    if not to_addr or password in (None, "", "your-app-password"):  # empty, or untouched .env.example values
+        print("Skipped, nothing sent: set TEST_GMAIL_ADDRESS and TEST_GMAIL_APP_PASSWORD in .env to send the samples.")
+        return
 
     SEND_LOG.parent.mkdir(exist_ok=True)
     new_log = not SEND_LOG.exists()
