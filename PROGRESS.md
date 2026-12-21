@@ -1,42 +1,38 @@
 # Progress
 
-New Claude Code session: read this first and resume from the first phase that is not "done".
+Status: **first draft published.** The pipeline runs end to end in local n8n. Google Sheets, Slack and Gmail are built but not connected.
 
-| Phase | Status | Date |
-| --- | --- | --- |
-| 0. Machine setup | done: git, gh 2.108, Python 3.14, `.venv` with requirements + pre-commit/gitleaks. Docker and make not installed | 2026-12-21 |
-| 1. Scope and plan | done: PLAN.md | 2026-12-21 |
-| 2. GitHub repo setup | done: private repo arihanj/n8n-brand-deal-triage, topics, 10 issues, gitleaks hook. Secret scanning: see below | 2026-12-21 |
-| 3. Local n8n with Docker | files done (docker-compose.yml, Makefile); `make up` untested: needs Docker | 2026-12-21 |
-| 4. Fake emails and answer key | done: 21 emails, expected.json, send_samples.py (skips cleanly while the Gmail settings are empty) | 2026-12-21 |
-| 5. Prompt, schema, offline eval | done: 21 live replies recorded in demo_cache/, all success criteria met (results/extraction_report.md) | 2026-12-21 |
-| 6. n8n workflow | files done: importable workflow/brand_deal_triage.json, code_node.js (parity-tested vs validate.py under node), BUILD_GUIDE.md, header CSV. Needs you: build/import in n8n and the 3-email test | 2026-12-21 |
-| 7. Sheet and Slack docs | done: docs/sheet_setup.md, docs/slack_messages.md. Needs you: screenshots | 2026-12-21 |
-| 8. Export checker, CI | done: scripts/check_export.py, CI on GitHub (tests, export check, offline eval), README badge | 2026-12-21 |
-| 9. End-to-end run and results | scorer done (scripts/score_live_run.py + tests). Needs the live run | 2026-12-21 |
-| 10. README, demo, publishing | README has the offline results and badge. Left: live n8n results, screenshots, demo GIF, go-public check | 2026-12-21 |
+| Phase | Status |
+| --- | --- |
+| 0. Machine setup | done |
+| 1. Scope and plan | done: PLAN.md |
+| 2. GitHub repo setup | done: MIT license, gitleaks pre-commit hook, one issue per phase |
+| 3. Local n8n with Docker | done: docker-compose.yml (n8n 3.6.8), `scripts/setup_n8n.py` |
+| 4. Fake emails and answer key | done: 21 emails, `expected.json`, `send_samples.py` |
+| 5. Prompt, schema, offline eval | done: `results/extraction_report.md` |
+| 6. n8n workflow | runs in n8n with a webhook in and a local file out. Sheets, Slack and Gmail nodes not connected |
+| 7. Sheet and Slack look | setup guides written; screenshots wait for the connection |
+| 8. Export checker, CI | done |
+| 9. End-to-end run and results | done in n8n with the local file: `results/n8n_run/report.md`. Not yet with Sheets, Slack or Gmail |
+| 10. README and publishing | first draft done; demo GIF waits for the connection |
 
-## Decisions that differ from the spec
+## Decisions that differ from the first plan
 
-- No `temperature`: Haiku 5.5 rejects it. Structured outputs + thinking off + effort low instead.
-- Keyword filter uses stems (`sponsor|collab|campaign|brand deal|partner|paid post|rates`); the exact spec words miss emails 02, 07, 10.
-- Model gives `budget_original` + currency; code converts to `budget_usd` and computes priority (scripts/validate.py). Code also adds the `prompt_injection` flag when the email talks to an AI.
-- Samples are sent as forwards (Gmail SMTP rewrites From); forwards are trusted only from the same domain as To.
-- No API cost reporting (owner's request); reports show tokens only.
-- Commits go straight to `main`.
+- No `temperature`: Haiku 5.5 rejects it. Structured outputs, thinking off and effort low instead.
+- The keyword filter uses stems (`sponsor|collab|campaign|brand deal|partner|paid post|rates`); exact words miss emails 02, 07, 10 and 16.
+- The model gives `budget_original` and the currency; code converts to `budget_usd` and computes the priority.
+- `excessive_usage_rights` only stands below $500, checked in code. Added after the first n8n run, where the model flagged a fair $2,700 offer.
+- Nodes without a login are switched off in the workflow file: n8n 3.6 will not publish a workflow with an enabled node that has no credential, even an unwired one.
+- Samples sent through Gmail go as forwards, because Gmail rewrites the From line.
 
-## Open decisions for you (from the final review)
+## Next
 
-- Forward trust compares the From and To domains; on a gmail.com test inbox any gmail.com sender passes. Fix later with a configured agency domain.
-- Pin the n8n image version in docker-compose.yml once the import works with it.
-- `record_demo.py` never prunes old recordings: clear `demo_cache/` before re-recording.
+- [ ] Connect Google Sheets and Slack: Part B of [workflow/BUILD_GUIDE.md](workflow/BUILD_GUIDE.md), then the 3-email test
+- [ ] Screenshots of the sheet and #deals-urgent, then a demo GIF for the README
+- [ ] Connect Gmail (Part C), delete the sample webhook, and score a full run with `scripts/score_live_run.py`
 
-## Waiting on you
+## Known limits
 
-- [x] GitHub login and commit name
-- [x] API key in `.env`, 21 replies recorded, eval run
-- [ ] Phase 3: install Docker Desktop and start n8n (`docker compose up -d`)
-- [ ] Phase 6: import the workflow and connect Gmail, Sheets and Slack (workflow/BUILD_GUIDE.md), then the 3-email test. Needs the test Gmail settings in `.env`
-- [ ] Phase 7: screenshots of the Sheet and #deals-urgent
-- [ ] Phase 9: full live run, then `python scripts/score_live_run.py`
-- [ ] Phase 10: demo GIF, then approve going public. Turn on Secret scanning and Push protection at that point if they are not available while the repo is private
+- Forward trust compares the From and To domains, which means nothing on gmail.com, where every account shares the domain. A real setup should compare against a configured agency domain.
+- The injection check in code is a short list of phrases. Other wording depends on the model flagging it.
+- `record_demo.py` never removes old recordings: clear `demo_cache/` before re-recording.

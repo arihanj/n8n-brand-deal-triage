@@ -1,6 +1,8 @@
 # Deal Pipeline sheet: setup
 
-The n8n workflow appends one row per brand deal to the **Deals** tab of a Google Sheet called **Deal Pipeline**. Create the sheet in the Google Drive of your **test** Google account (the same one you connect to n8n), not a personal one. It takes about five minutes.
+> **Not connected yet.** The Google Sheets node is built and configured but switched off, so nothing writes to a sheet yet. This page describes how it works once you connect it: [BUILD_GUIDE.md](../workflow/BUILD_GUIDE.md).
+
+Once connected, the n8n workflow appends one row per brand deal to the **Deals** tab of a Google Sheet called **Deal Pipeline**. Create the sheet in the Google Drive of your **test** Google account (the same one you connect to n8n), not a personal one. It takes about five minutes.
 
 ## 1. Create the sheet and the header row
 
@@ -17,7 +19,7 @@ Row 1 must hold these 18 headers, in this order, spelled exactly like this. n8n 
 | --- | --- | --- |
 | A | Received | When the email arrived (ISO 8601, UTC) |
 | B | Processed | When the workflow handled it (ISO 8601, UTC) |
-| C | Subject | Email subject (samples start with "Fwd: ") |
+| C | Subject | Email subject (samples sent through Gmail start with "Fwd: ") |
 | D | Brand | Company making the offer |
 | E | Creator | Creator the brand asked for |
 | F | Contact name | Person who wrote the email |
@@ -32,7 +34,7 @@ Row 1 must hold these 18 headers, in this order, spelled exactly like this. n8n 
 | O | Priority | high, medium, low or needs review |
 | P | Red flags | Scam and risk flags, comma-separated (empty if none) |
 | Q | Summary | One-line summary (or "Needs review: ..." with the reason) |
-| R | Gmail link | Opens the email in Gmail |
+| R | Gmail link | Opens the email in Gmail (a dead link for samples sent through the webhook) |
 
 Do not leave empty columns between headers, and do not add columns before column R. Extra columns to the right (for example your own "Notes" or "Status") are fine: the workflow leaves them alone.
 
@@ -47,7 +49,7 @@ View > Freeze > **1 row**.
 
 The workflow writes with **Cell Format: Let n8n format** (raw values), so Google Sheets never turns email text into a formula. That has one side effect: the deadline arrives as text that already reads `2027-01-15`. Text in this form sorts in date order, so sorting by Deadline works. The date format above makes deadlines you type in by hand look the same.
 
-A cell that starts with an apostrophe, like `'=HYPERLINK(...)`, is email text that would otherwise have run as a formula. The workflow adds the apostrophe on purpose.
+A cell that starts with an apostrophe, like `'=HYPERLINK(...)`, is email text that starts like a formula. The workflow adds the apostrophe on purpose, as a second guard in case the sheet is exported to CSV or Excel.
 
 ## 4. Conditional formatting
 
@@ -75,4 +77,4 @@ If filter criteria are set when the workflow adds a row, that row can be hidden 
 
 ## 6. Connect it in n8n
 
-In the **Add to Deal Pipeline** node: Document > From list > `Deal Pipeline`. If you imported the workflow, leave Sheet as **By Name** `Deals`: picking it again from the list clears the 18 column mappings. If you built the node yourself, pick Sheet > From list > `Deals`. See [workflow/BUILD_GUIDE.md](../workflow/BUILD_GUIDE.md).
+Continue with step B2 of [workflow/BUILD_GUIDE.md](../workflow/BUILD_GUIDE.md#part-b-connect-google-sheets-and-slack).

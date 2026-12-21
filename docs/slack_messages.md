@@ -1,6 +1,8 @@
 # Slack messages
 
-The workflow posts one Slack message per brand deal:
+> **Not connected yet.** The Slack nodes are built and configured but switched off, so nothing posts to Slack yet. This page describes how it works once you connect it: [BUILD_GUIDE.md](../workflow/BUILD_GUIDE.md).
+
+Once connected, the workflow posts one Slack message per brand deal. Until then, the same text is saved as `slack_text` in the local file ([sample run](../results/n8n_run/deals.jsonl)).
 
 | Priority | Channel | Message |
 | --- | --- | --- |
@@ -11,7 +13,7 @@ Emails that turn out not to be deals (newsletters, receipts) get no message.
 
 ## How they look in Slack
 
-The examples below are built from the answer key for the fake sample emails (`sample_data/expected.json`), not copied from a live run, so the model's wording in a real run will differ. "Open the email" is a link to the email in Gmail.
+The examples below are built from the answer key for the fake sample emails (`sample_data/expected.json`), so the model's wording in a real run differs a little. "Open the email" is a link to the email in Gmail.
 
 **#deals-urgent** (sample 01):
 
@@ -54,7 +56,7 @@ The **Validate** Code node ([workflow/code_node.js](../workflow/code_node.js), f
 {{ $('Validate').item.json.slack_text }}
 ```
 
-`$('Validate').item` is used instead of `$json` because the Slack nodes come after the Google Sheets and IF nodes, whose output is not the Validate item.
+`$('Validate').item` is used instead of `$json` so the text still comes from Validate if you later put another node (for example Google Sheets) in between.
 
 Slack node settings: Resource **Message**, Operation **Send**, Send Message To **Channel**, Channel **By Name** `#deals-urgent` (or `#deals-inbox`), Message Type **Simple Text Message**, and under Options set **Include Link to Workflow** to off (it is on by default and adds an extra line).
 
