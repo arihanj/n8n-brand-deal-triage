@@ -9,7 +9,7 @@ The n8n workflow appends one row per brand deal to the **Deals** tab of a Google
 3. Rename the tab at the bottom from `Sheet1` to `Deals` (double-click the tab).
 4. Add the header row. Pick one way:
    - **Import:** File > Import > Upload > choose `templates/deal_pipeline_header.csv` > Import location: **Replace current sheet** > Import data. Check that the tab is still called `Deals` and rename it if not.
-   - **Paste:** open `templates/deal_pipeline_header.csv` in Notepad, copy the line, click cell A1, paste, then Data > Split text to columns.
+   - **Paste:** open `templates/deal_pipeline_header.csv` in a text editor (Notepad, TextEdit), copy the line, click cell A1, paste, then Data > Split text to columns.
 
 Row 1 must hold these 18 headers, in this order, spelled exactly like this. n8n matches columns by name, and the match is case-sensitive.
 
@@ -75,4 +75,4 @@ If filter criteria are set when the workflow adds a row, that row can be hidden 
 
 ## 6. Connect it in n8n
 
-In the **Add to Deal Pipeline** node: Document > From list > `Deal Pipeline`, Sheet > From list > `Deals`. See [workflow/BUILD_GUIDE.md](../workflow/BUILD_GUIDE.md).
+In the **Add to Deal Pipeline** node: Document > From list > `Deal Pipeline`. If you imported the workflow, leave Sheet as **By Name** `Deals`: picking it again from the list clears the 18 column mappings. If you built the node yourself, pick Sheet > From list > `Deals`. See [workflow/BUILD_GUIDE.md](../workflow/BUILD_GUIDE.md).

@@ -14,7 +14,7 @@ New Claude Code session: read this first and resume from the first phase that is
 | 7. Sheet and Slack docs | done: docs/sheet_setup.md, docs/slack_messages.md. Needs you: screenshots | 2026-12-21 |
 | 8. Export checker, CI | done locally: scripts/check_export.py (passes), .github/workflows/ci.yml. Badge + green CI after first push | 2026-12-21 |
 | 9. End-to-end run and results | scorer done (scripts/score_live_run.py + tests). Needs the live run | 2026-12-21 |
-| 10. README, demo, publishing | README drafted (results pending). Next for Claude: hiring-manager review of the whole repo; badge after push | 2026-12-21 |
+| 10. README, demo, publishing | final review done 21 Dec 07:05-07:20 (code + docs reviewers; fixes committed). Left: badge after push, results after live run, demo GIF | 2026-12-21 |
 
 ## Decisions that differ from the spec
 
@@ -24,6 +24,12 @@ New Claude Code session: read this first and resume from the first phase that is
 - Samples are sent as forwards (Gmail SMTP rewrites From); forwards are trusted only from the same domain as To.
 - No API cost reporting (owner's request); reports show tokens only.
 - Commits go straight to `main` locally until GitHub is connected.
+
+## Open decisions for you (from the final review)
+
+- Forward trust compares the From and To domains; on a gmail.com test inbox any gmail.com sender passes. Fix later with a configured agency domain.
+- Pin the n8n image version in docker-compose.yml once the import works with it.
+- `record_demo.py` never prunes old recordings: clear `demo_cache/` before re-recording.
 
 ## Waiting on you
 

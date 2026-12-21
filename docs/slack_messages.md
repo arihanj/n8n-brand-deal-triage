@@ -11,7 +11,7 @@ Emails that turn out not to be deals (newsletters, receipts) get no message.
 
 ## How they look in Slack
 
-The examples below use the fake sample emails. "Open the email" is a link to the email in Gmail.
+The examples below are built from the answer key for the fake sample emails (`sample_data/expected.json`), not copied from a live run, so the model's wording in a real run will differ. "Open the email" is a link to the email in Gmail.
 
 **#deals-urgent** (sample 01):
 
@@ -62,7 +62,7 @@ Slack node settings: Resource **Message**, Operation **Send**, Send Message To *
 
 ## Building the same text by hand
 
-If you build the Slack nodes yourself and want to see or change the template in n8n, these expressions give the same layout from the Validate node's sheet fields. They do **not** escape `<`, `>` and `&`, so use them for a test inbox only, or keep `slack_text` and change `slackText` in `workflow/code_node.js` instead.
+If you build the Slack nodes yourself and want to see or change the template in n8n, these expressions give nearly the same layout from the Validate node's sheet fields (see the notes below for the differences). They do **not** escape `<`, `>` and `&`, so use them for a test inbox only, or keep `slack_text` and change `slackText` in `workflow/code_node.js` instead.
 
 **#deals-urgent** (Message Text):
 
@@ -86,3 +86,4 @@ Notes:
 - Field names with spaces or brackets need the `['...']` form: `['Budget (USD)']`, `['Red flags']`, `['Gmail link']`.
 - `<link|text>` is Slack's link format. It works because the Slack node's **Use Markdown?** option is on by default.
 - The hand-built budget line shows US dollars only. `slack_text` also shows the original currency.
+- The hand-built #deals-inbox line starts with the lower-case priority ("medium-priority deal"), and a needs-review row gets the same two lines instead of the short "Needs review" message.
